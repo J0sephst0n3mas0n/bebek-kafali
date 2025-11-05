@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Bebek Kafalı Hesaplamalı Sivas</title>
+  <style>
+    body {
+      margin: 0;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-size: cover;
+      background-position: center;
+      font-family: "Segoe UI", sans-serif;
+      overflow: hidden;
+      transition: background-image 0.8s ease;
+    }
+
+    #container {
+      text-align: center;
+      background: rgba(0, 0, 0, 0.6);
+      padding: 25px 35px;
+      border-radius: 16px;
+      color: white;
+      width: 320px;
+      backdrop-filter: blur(5px);
+    }
+
+    input {
+      width: 100%;
+      margin: 6px 0;
+      padding: 7px;
+      border-radius: 8px;
+      border: none;
+      text-align: center;
+    }
+
+    button {
+      background: #00cc66;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 8px 14px;
+      margin: 6px 4px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: bold;
+    }
+
+    button:hover {
+      background: #00994d;
+    }
+
+    #overlay {
+      position: fixed;
+      bottom: 20px;
+      left: 20px;
+      background: rgba(0, 0, 0, 0.6);
+      color: white;
+      padding: 12px 16px;
+      border-radius: 10px;
+      font-weight: bold;
+      backdrop-filter: blur(3px);
+      text-align: center;
+    }
+
+    #translate {
+      margin-top: 8px;
+      font-size: 0.9em;
+      background: #00cc66;
+      color: white;
+      border-radius: 6px;
+      padding: 4px 8px;
+      display: inline-block;
+      cursor: pointer;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    #translate:hover {
+      background: #00994d;
+    }
+
+    #creator {
+      font-size: 0.75em;
+      color: #ccc;
+      margin-top: 6px;
+    }
+
+    /* 🔇 Sessiz ikonu */
+    #muteIcon {
+      position: fixed;
+      top: 15px;
+      left: 20px;
+      font-size: 28px;
+      display: none;
+      color: white;
+      text-shadow: 0 0 6px black;
+      user-select: none;
+    }
+  </style>
+</head>
+<body>
+  <audio id="bgMusic" src="bebekkafali.mp3" preload="auto"></audio>
+  <audio id="explosion" src="patlama.mp3" preload="auto"></audio>
+
+  <!-- Sessiz ikonu -->
+  <div id="muteIcon">🔇</div>
+
+  <div id="container">
+    <h2>Saat Toplayıcı</h2>
+    <div id="creator">(made by olubebe19)</div>
+
+    <input id="hours" type="number" placeholder="Saat" min="0" />
+    <input id="minutes" type="number" placeholder="Dakika" min="0" />
+    <input id="seconds" type="number" placeholder="Saniye" min="0" />
+    <div>
+      <button id="addBtn">Ekle</button>
+      <button id="resetBtn">Sıfırla</button>
+      <button id="muteBtn">Sesi kapa asdasdasdasd :D:D</button>
+    </div>
+    <h3 id="result">Toplam: 0s 0d 0sn</h3>
+  </div>
+
+  <div id="overlay">
+    Bebek Kafalı Hesaplamalı Sivas
+    <div id="translate">Translate</div>
+  </div>
+
+  <script>
+    const bgImages = ["kraliyetat.jpg", "aglayanmalbebek.jpg"];
+    let bgIndex = 0;
+    document.body.style.backgroundImage = `url(${bgImages[bgIndex]})`;
+
+    const music = document.getElementById("bgMusic");
+    const explosion = document.getElementById("explosion");
+    const translateBtn = document.getElementById("translate");
+    const overlay = document.getElementById("overlay");
+    const addBtn = document.getElementById("addBtn");
+    const resetBtn = document.getElementById("resetBtn");
+    const muteBtn = document.getElementById("muteBtn");
+    const muteIcon = document.getElementById("muteIcon");
+
+    let totalSeconds = 0;
+    let muted = false;
+
+    function updateBackground() {
+      bgIndex = (bgIndex + 1) % bgImages.length;
+      document.body.style.backgroundImage = `url(${bgImages[bgIndex]})`;
+    }
+
+    function playSound() {
+      if (!muted) {
+        music.currentTime = 0;
+        music.volume = 0.3;
+        music.play().catch(e => console.log("Oynatılamadı:", e));
+      }
+    }
+
+    function playExplosion() {
+      if (!muted) {
+        explosion.currentTime = 0;
+        explosion.volume = 0.15;
+        explosion.play().catch(e => console.log("Oynatılamadı:", e));
+      }
+    }
+
+    function stopAllSounds() {
+      music.pause();
+      explosion.pause();
+      music.currentTime = 0;
+      explosion.currentTime = 0;
+    }
+
+    function formatTime(totalSec) {
+      const hours = Math.floor(totalSec / 3600);
+      const minutes = Math.floor((totalSec % 3600) / 60);
+      const seconds = totalSec % 60;
+      return `${hours}s ${minutes}d ${seconds}sn`;
+    }
+
+    addBtn.addEventListener("click", () => {
+      const h = parseInt(document.getElementById("hours").value) || 0;
+      const m = parseInt(document.getElementById("minutes").value) || 0;
+      const s = parseInt(document.getElementById("seconds").value) || 0;
+
+      totalSeconds += h * 3600 + m * 60 + s;
+      document.getElementById("result").textContent = "Toplam: " + formatTime(totalSeconds);
+    });
+
+    resetBtn.addEventListener("click", () => {
+      totalSeconds = 0;
+      document.getElementById("result").textContent = "Toplam: 0s 0d 0sn";
+      playExplosion();
+    });
+
+    translateBtn.addEventListener("click", () => {
+      const text = overlay.firstChild.textContent.trim();
+      if (text === "Bebek Kafalı Hesaplamalı Sivas") {
+        overlay.firstChild.textContent = "Saat Toplayıcı";
+      } else {
+        overlay.firstChild.textContent = "Bebek Kafalı Hesaplamalı Sivas";
+      }
+    });
+
+    muteBtn.addEventListener("click", () => {
+      muted = !muted;
+      stopAllSounds();
+      muteIcon.style.display = muted ? "block" : "none";
+    });
+
+    document.body.addEventListener("click", (e) => {
+      if (e.target.tagName !== "BUTTON" && e.target.tagName !== "INPUT") {
+        playSound();
+        updateBackground();
+      }
+    });
+  </script>
+</body>
+</html>
